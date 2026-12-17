@@ -1,10 +1,10 @@
 "use client";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Sparkles, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { formatRupees, lineAmountPaise } from "@/lib/money";
 import { api, errorText, useLoad } from "@/lib/trpc";
 import { toPaise } from "@/lib/utils";
-import { Card, ErrorText, Field, Input } from "./ui";
+import { Card, ErrorText, Field, Input, Textarea } from "./ui";
 import { Button } from "./ui/button";
 
 export type Line = { description: string; unit: string; quantity: string; rate: string };
@@ -22,6 +22,20 @@ export function ChangeEditor({ initial, submitLabel, onSubmit }: {
   const [lines, setLines] = useState<Line[]>(initial?.lines ?? [blank]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const [notes, setNotes] = useState<string[]>([]);
+
+  async function draft() {
+    setDrafting(true);
+    setError("");
+    try {
+      const d = await api.ai.draft.mutate({ message });
+      if (!title) setTitle(d.title);
+      setLines(d.items.map((i) => ({ description: i.description, unit: i.unit, quantity: String(i.quantity), rate: i.ratePaise === null ? "" : String(i.ratePaise / 100) })));
+      setNotes(d.items.map((i) => (i.matchedRate ? `Line matched to “${i.matchedRate}”` : `No rate found for “${i.description}”. Enter it yourself`)));
+    } catch (err) { setError(errorText(err)); }
+    setDrafting(false);
+  }
 
   const set = (i: number, patch: Partial<Line>) => setLines((ls) => ls.map((l, n) => (n === i ? { ...l, ...patch } : l)));
   const total = lines.reduce((sum, l) => sum + lineAmountPaise(Number(l.quantity || 0), toPaise(l.rate)), 0);
@@ -44,6 +58,14 @@ export function ChangeEditor({ initial, submitLabel, onSubmit }: {
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      <Card className="space-y-2">
+        <Field label="Client's request (English or Hinglish)">
+          <Textarea rows={3} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Bedroom mein do extra power points chahiye" />
+        </Field>
+        <Button type="button" variant="outline" disabled={drafting || message.trim().length < 3} onClick={draft}><Sparkles size={16} /> {drafting ? "Drafting…" : "Draft with AI"}</Button>
+        <p className="text-xs text-stone-500">The request and your rate item names are sent to Groq. Check every line: AI can be wrong.</p>
+        {notes.length > 0 && <ul className="list-disc pl-5 text-sm text-stone-600">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+      </Card>
       <Card className="space-y-4">
         <Field label="Title"><Input required maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Extra power points in bedroom" /></Field>
         {lines.map((line, i) => (

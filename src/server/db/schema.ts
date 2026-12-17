@@ -115,3 +115,11 @@ export const activity = pgTable("activity", {
   detail: jsonb("detail").$type<Record<string, string | number>>(),
   createdAt: createdAt(),
 }, (t) => [index("activity_owner_idx").on(t.ownerId, t.createdAt)]);
+
+export const apiKey = pgTable("api_key", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  ownerId: ownerId(),
+  name: text("name").notNull(),
+  keyHash: text("key_hash").notNull().unique(),
+  createdAt: createdAt(),
+});

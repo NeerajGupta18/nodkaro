@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { Loading } from "./ui";
 import { Button } from "./ui/button";
 
-const nav = [["/dashboard", "Projects"], ["/rates", "Rate list"], ["/activity", "Activity"]] as const;
+const nav = [["/dashboard", "Projects"], ["/rates", "Rate list"], ["/activity", "Activity"], ["/settings", "Settings"]] as const;
 
 /** Frame for signed-in pages. The API enforces access; this only redirects visitors to sign in. */
 export function Shell({ children }: { children: ReactNode }) {

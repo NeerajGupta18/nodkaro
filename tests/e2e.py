@@ -62,6 +62,18 @@ with sync_playwright() as p:
     page.goto(project_url)
     expect(page.get_by_text("₹5,01,700.00")).to_be_visible()
     shot(page, "project")
+    # MCP: a read-only key sees this business's data; no key sees nothing.
+    page.get_by_role("link", name="Settings").click()
+    page.get_by_label("Key name").fill("test")
+    page.get_by_role("button", name="Create key").click()
+    key = page.locator("code").inner_text()
+    call = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "list_projects", "arguments": {}}}
+    headers = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
+    ok = page.request.post(f"{BASE}/api/mcp", data=call, headers={**headers, "authorization": f"Bearer {key}"})
+    assert ok.status == 200 and "Flat 402 interior" in ok.text(), ok.text()
+    denied = page.request.post(f"{BASE}/api/mcp", data=call, headers=headers)
+    assert denied.status == 401
+
     assert not errors, errors
     browser.close()
     print("E2E PASSED")
