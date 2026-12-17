@@ -14,7 +14,7 @@ jobs:
       run:
         working-directory: android-app
     env:
-      # Repository variable with the live site address. Branch builds fall back to a placeholder.
+      # The live site. A repository variable APP_URL overrides it.
       APP_URL: ${{ vars.APP_URL || 'https://nodkaro.vercel.app' }}
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: nodkaro-apk, path: android-app/nodkaro.apk }
       - name: Publish as the latest release
-        if: github.ref == 'refs/heads/main' && vars.APP_URL != ''
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
