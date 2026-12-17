@@ -1,0 +1,21 @@
+# Local use only. BETTER_AUTH_SECRET must be set in .env.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: local-only
+      POSTGRES_DB: nodkaro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d nodkaro"]
+      interval: 3s
+      retries: 20
+  app:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      DATABASE_URL: postgres://postgres:local-only@db:5432/nodkaro
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set it in .env}
+      BETTER_AUTH_URL: http://localhost:3000
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    depends_on:
+      db: { condition: service_healthy }

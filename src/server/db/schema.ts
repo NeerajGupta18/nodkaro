@@ -123,3 +123,11 @@ export const apiKey = pgTable("api_key", {
   keyHash: text("key_hash").notNull().unique(),
   createdAt: createdAt(),
 });
+
+/** Counters for Better Auth's login rate limit, shared by all server instances. */
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
