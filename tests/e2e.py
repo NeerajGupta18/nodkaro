@@ -18,6 +18,9 @@ with sync_playwright() as p:
             target.screenshot(path=f"{SHOTS}/{name}.png", full_page=True)
 
     page.goto(BASE); shot(page, "home")
+    expect(page.get_by_role("img", name="QR code to download the Android app")).to_be_visible()
+    apk = page.request.get(f"{BASE}/get-app/android", max_redirects=0)
+    assert apk.status == 307 and apk.headers["location"].endswith("/releases/latest/download/nodkaro.apk"), apk.headers
     page.goto(f"{BASE}/login")
     page.get_by_role("button", name="New here? Create an account").click()
     page.get_by_label("Business name").fill("Asha Interiors")

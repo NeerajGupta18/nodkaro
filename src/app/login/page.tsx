@@ -62,6 +62,7 @@ export default function Login() {
           <Button variant="ghost" className="w-full" onClick={() => { setSignUp(!signUp); setError(""); }}>
             {signUp ? "I already have an account" : "New here? Create an account"}
           </Button>
+          <p className="text-center text-sm"><a href="/get-app/android" className="text-amber-700 underline">Download the Android app</a></p>
           <p className="text-center text-xs text-stone-500">By continuing you accept how we handle data, described in <Link href="/privacy" className="underline">Privacy</Link>.</p>
         </div>
       </main>
