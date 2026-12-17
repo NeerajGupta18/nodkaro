@@ -8,7 +8,7 @@ Change order approvals for construction and interior projects. Work in progress.
 - [x] Phase 1: backend (PostgreSQL, Drizzle, tRPC, login, approval links, activity log)
 - [x] Phase 2: frontend
 - [x] Phase 3: AI drafting and MCP
-- [ ] Phase 4: UI/UX and privacy controls
+- [x] Phase 4: UI/UX and privacy controls
 - [ ] Phase 5: Docker, CI, deployment
 
 ## Run locally

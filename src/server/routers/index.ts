@@ -1,6 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { activity } from "../db/schema";
 import { protectedProcedure, router } from "../trpc";
+import { accountRouter } from "./account";
 import { aiRouter } from "./ai";
 import { approvalRouter } from "./approval";
 import { changeRouter } from "./change";
@@ -13,6 +14,7 @@ export const appRouter = router({
   rate: rateRouter,
   change: changeRouter,
   approval: approvalRouter,
+  account: accountRouter,
   ai: aiRouter,
   key: keyRouter,
   activity: protectedProcedure.query(({ ctx }) =>

@@ -43,7 +43,10 @@ function Projects() {
         </Card>
       )}
       <ErrorText>{error}</ErrorText>
-      {!data ? !error && <Loading /> : data.length === 0 ? <Empty>No projects yet. Create your first one.</Empty> : (
+      {!data ? !error && <Loading /> : data.length === 0 ? <Empty>
+          No projects yet. Create your first one, or{" "}
+          <button className="font-medium text-amber-700 underline" onClick={async () => { try { await api.account.loadSample.mutate(); reload(); } catch (e) { setFormError(errorText(e)); setOpen(true); } }}>try it with sample data</button>.
+        </Empty> : (
         <div className="grid gap-3 sm:grid-cols-2">
           {data.map((p) => (
             <Link key={p.id} href={`/projects/${p.id}`}>

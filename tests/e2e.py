@@ -74,6 +74,29 @@ with sync_playwright() as p:
     denied = page.request.post(f"{BASE}/api/mcp", data=call, headers=headers)
     assert denied.status == 401
 
+    # Privacy controls: export works, and deleting the account removes access.
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Download my data").click()
+    with open(download.value.path()) as f:
+        exported = f.read()
+    assert "Flat 402 interior" in exported and "tokenHash" not in exported and "password" not in exported
+    page.on("dialog", lambda d: d.accept())
+    page.get_by_label("Password to delete account").fill("demo-pass-1234")
+    page.get_by_role("button", name="Delete account").click()
+    page.wait_for_url(f"{BASE}/")
+    assert page.request.post(f"{BASE}/api/mcp", data=call, headers={**headers, "authorization": f"Bearer {key}"}).status == 401
+
+    # A new account can start from sample data.
+    page.goto(f"{BASE}/login")
+    page.get_by_role("button", name="New here? Create an account").click()
+    page.get_by_label("Business name").fill("Sample Interiors")
+    page.get_by_label("Email").fill(f"sample{int(time.time())}@example.test")
+    page.get_by_label("Password").fill("demo-pass-1234")
+    page.get_by_role("button", name="Create account").click()
+    page.get_by_role("button", name="try it with sample data").click()
+    expect(page.get_by_text("Sample: 2BHK interior")).to_be_visible()
+    shot(page, "dashboard")
+
     assert not errors, errors
     browser.close()
     print("E2E PASSED")
