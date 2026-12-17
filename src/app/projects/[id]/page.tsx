@@ -1,12 +1,15 @@
 "use client";
+import { ChevronRight, FilePlus2, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { Shell } from "@/components/shell";
 import { Card, Empty, ErrorText, Loading, StatusBadge } from "@/components/ui";
 import { Button } from "@/components/ui/button";
+import { PageHeader, Stat } from "@/components/ui/page-header";
 import { formatRupees } from "@/lib/money";
 import { api, errorText, useLoad } from "@/lib/trpc";
+import { formatDate } from "@/lib/utils";
 
 function Project() {
   const { id } = useParams<{ id: string }>();
@@ -25,24 +28,36 @@ function Project() {
 
   return (
     <>
-      <div><h1 className="text-2xl font-bold">{p.name}</h1><p className="text-stone-600">{p.clientName}</p></div>
+      <PageHeader
+        eyebrow={<Link href="/dashboard" className="hover:text-amber-700">Projects</Link>}
+        title={p.name}
+        description={`Client: ${p.clientName}`}
+        action={<Button asChild><Link href={`/projects/${id}/new`}><Plus size={16} /> New change</Link></Button>}
+      />
       <div className="grid gap-3 sm:grid-cols-3">
-        {([["Contract", p.contractPaise], ["Approved extra work", p.approvedExtraPaise], ["Revised total", p.revisedTotalPaise]] as const).map(([label, value]) => (
-          <Card key={label}><p className="text-sm text-stone-500">{label}</p><p className="text-xl font-semibold">{formatRupees(value)}</p></Card>
-        ))}
+        <Stat label="Contract" value={formatRupees(p.contractPaise)} />
+        <Stat label="Approved extra work" value={`+${formatRupees(p.approvedExtraPaise)}`} tone="green" />
+        <Stat label="Revised total" value={formatRupees(p.revisedTotalPaise)} tone="amber" />
       </div>
-      <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Changes</h2>
-        <Button asChild><Link href={`/projects/${id}/new`}>New change</Link></Button>
-      </div>
-      {!changes.data ? <Loading /> : changes.data.length === 0 ? <Empty>No changes yet. Add the next thing your client asks for.</Empty> : (
-        <div className="space-y-2">
+
+      <h2 className="text-lg font-semibold">Changes</h2>
+      {!changes.data ? <Loading /> : changes.data.length === 0 ? (
+        <Empty icon={<FilePlus2 size={22} />}>No changes yet. Add the next thing your client asks for.</Empty>
+      ) : (
+        <Card className="divide-y divide-stone-100 p-0 sm:p-0">
           {changes.data.map((c) => (
-            <Link key={c.id} href={`/changes/${c.id}`} className="block">
-              <Card className="flex items-center justify-between gap-3 hover:border-amber-400"><span>#{c.number} {c.title}</span><StatusBadge status={c.status} /></Card>
+            <Link key={c.id} href={`/changes/${c.id}`} className="group flex items-center gap-4 px-4 py-4 transition hover:bg-stone-50 sm:px-6">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-stone-100 text-sm font-semibold text-stone-600">#{c.number}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-medium">{c.title}</p>
+                <p className="text-xs text-stone-500">{formatDate(c.decidedAt ?? c.sentAt ?? c.createdAt)}</p>
+              </div>
+              <span className="hidden font-medium sm:block">{formatRupees(c.totalPaise)}</span>
+              <StatusBadge status={c.status} />
+              <ChevronRight size={16} className="text-stone-400 transition group-hover:translate-x-0.5" />
             </Link>
           ))}
-        </div>
+        </Card>
       )}
       <ErrorText>{error}</ErrorText>
       <Button variant="ghost" size="sm" className="text-red-700" onClick={remove}>Delete project</Button>

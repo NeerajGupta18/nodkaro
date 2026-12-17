@@ -13,9 +13,28 @@ const fields = z.object({
 });
 
 export const projectRouter = router({
-  list: protectedProcedure.query(({ ctx }) =>
-    ctx.db.select().from(project).where(eq(project.ownerId, ctx.userId)).orderBy(desc(project.createdAt)),
-  ),
+  /** Projects with change counts and amounts by status, for the dashboard. */
+  list: protectedProcedure.query(async ({ ctx }) => {
+    const projects = await ctx.db.select().from(project).where(eq(project.ownerId, ctx.userId)).orderBy(desc(project.createdAt));
+    const stats = await ctx.db
+      .select({
+        projectId: changeOrder.projectId, status: changeOrder.status,
+        changes: sql<number>`count(distinct ${changeOrder.id})`.mapWith(Number),
+        amount: sql<number>`coalesce(sum(${changeItem.amountPaise}), 0)`.mapWith(Number),
+      })
+      .from(changeOrder).leftJoin(changeItem, eq(changeItem.changeOrderId, changeOrder.id))
+      .where(eq(changeOrder.ownerId, ctx.userId)).groupBy(changeOrder.projectId, changeOrder.status);
+    return projects.map((p) => {
+      const of = (status: string) => stats.find((s) => s.projectId === p.id && s.status === status);
+      return {
+        ...p,
+        changeCount: stats.filter((s) => s.projectId === p.id).reduce((n, s) => n + s.changes, 0),
+        pendingCount: of("sent")?.changes ?? 0,
+        pendingPaise: of("sent")?.amount ?? 0,
+        approvedExtraPaise: of("approved")?.amount ?? 0,
+      };
+    });
+  }),
 
   get: protectedProcedure.input(z.object({ id })).query(async ({ ctx, input }) => {
     const [found] = await ctx.db.select().from(project)
