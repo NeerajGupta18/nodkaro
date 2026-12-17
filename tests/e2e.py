@@ -1,0 +1,67 @@
+"""Browser walk-through: sign up, price a change, get a client's approval.
+Run against a running app:  BASE_URL=http://localhost:3000 python3 tests/e2e.py
+Needs: pip install playwright (uses an installed Google Chrome)."""
+import os, re, time
+from playwright.sync_api import sync_playwright, expect
+
+BASE = os.environ.get("BASE_URL", "http://localhost:3000")
+SHOTS = os.environ.get("SHOTS")
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(channel="chrome")
+    page = browser.new_page(viewport={"width": 1100, "height": 800})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+
+    def shot(target, name):
+        if SHOTS:
+            target.screenshot(path=f"{SHOTS}/{name}.png", full_page=True)
+
+    page.goto(BASE); shot(page, "home")
+    page.goto(f"{BASE}/login")
+    page.get_by_role("button", name="New here? Create an account").click()
+    page.get_by_label("Business name").fill("Asha Interiors")
+    page.get_by_label("Email").fill(f"demo{int(time.time())}@example.test")
+    page.get_by_label("Password").fill("demo-pass-1234")
+    page.get_by_role("button", name="Create account").click()
+    page.wait_for_url("**/dashboard")
+
+    page.get_by_role("link", name="Rate list").click()
+    page.get_by_label("Item").fill("Power point with wiring")
+    page.get_by_label("Unit").fill("nos")
+    page.get_by_label("Rate in rupees").fill("850")
+    page.get_by_role("button", name="Add", exact=True).click()
+    expect(page.get_by_text("Power point with wiring")).to_be_visible()
+
+    page.get_by_role("link", name="Projects").click()
+    page.get_by_role("button", name="New project").click()
+    page.get_by_label("Project name").fill("Flat 402 interior")
+    page.get_by_label("Client name").fill("Mr. Rao")
+    page.get_by_label("Agreed contract amount").fill("500000")
+    page.get_by_role("button", name="Create project").click()
+    page.get_by_role("link", name=re.compile("Flat 402")).click()
+    page.wait_for_url("**/projects/*")
+    project_url = page.url
+    page.get_by_role("link", name="New change").click()
+    page.get_by_label("Title").fill("Two more power points")
+    page.get_by_label("Add from rate list").select_option(index=1)
+    page.get_by_label("Quantity").fill("2")
+    page.get_by_role("button", name="Save draft").click()
+    page.get_by_role("button", name="Create approval link").click()
+    link = page.get_by_label("Approval link").input_value()
+    shot(page, "change")
+
+    client = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    client.on("pageerror", lambda e: errors.append(str(e)))
+    client.goto(link)
+    client.get_by_label("Your name").fill("Mr. Rao")
+    shot(client, "approval-mobile")
+    client.get_by_role("button", name="Approve").click()
+    expect(client.get_by_text("Approved by Mr. Rao")).to_be_visible()
+
+    page.goto(project_url)
+    expect(page.get_by_text("₹5,01,700.00")).to_be_visible()
+    shot(page, "project")
+    assert not errors, errors
+    browser.close()
+    print("E2E PASSED")

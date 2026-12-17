@@ -17,23 +17,32 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@radix-ui/react-slot": "^1.5.3",
     "@trpc/client": "^11.36.15",
     "@trpc/server": "^11.36.15",
     "better-auth": "^1.7.30",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "postgres": "^4.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "superjson": "^2.2.7",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.20.8",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }

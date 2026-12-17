@@ -6,6 +6,7 @@ import { appRouter } from "@/server/routers";
 const handler = (req: Request) =>
   fetchRequestHandler({
     endpoint: "/api/trpc",
+    allowMethodOverride: true,
     req,
     router: appRouter,
     createContext: async () => {
