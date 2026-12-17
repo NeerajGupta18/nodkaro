@@ -1,0 +1,43 @@
+name: Android app
+on:
+  push:
+    branches: [main, android-app]
+    paths: ["android-app/**", ".github/workflows/android-app.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: android-app
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    env:
+      # Repository variable with the live site address. Branch builds fall back to a placeholder.
+      APP_URL: ${{ vars.APP_URL || 'https://nodkaro.vercel.app' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm install
+      - run: npm run configure
+      - run: npx cap add android
+      - run: bash brand.sh
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: android-app/android
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk nodkaro.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: nodkaro-apk, path: android-app/nodkaro.apk }
+      - name: Publish as the latest release
+        if: github.ref == 'refs/heads/main' && vars.APP_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-${{ github.run_number }}" nodkaro.apk \
+            --title "NodKaro for Android (build ${{ github.run_number }})" \
+            --notes "Debug-signed APK. It opens ${APP_URL}. Install it from the website's download section." \
+            --latest

@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Shell } from "@/components/shell";
 import { PageHeader } from "@/components/ui/page-header";
@@ -42,7 +41,6 @@ function Keys() {
 }
 
 function Data() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
@@ -58,7 +56,8 @@ function Data() {
     if (!confirm("Permanently delete your account, projects, changes and client decisions? This cannot be undone. Download your data first.")) return;
     const res = await authClient.deleteUser({ password });
     if (res.error) return setError(res.error.message ?? "Could not delete the account");
-    router.replace("/");
+    // A full load, so the signed-in frame does not redirect to sign-in first.
+    location.assign("/");
   }
 
   return (

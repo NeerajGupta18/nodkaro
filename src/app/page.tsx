@@ -1,5 +1,6 @@
 import { ArrowRight, BadgeIndianRupee, Bot, Clock3, FileCheck2, History, KeyRound, Link2, Lock, MessageSquareText, ShieldCheck, Sparkles, Trash2, UserCheck } from "lucide-react";
 import Link from "next/link";
+import { AppDownload } from "@/components/landing/app-download";
 import { Hero } from "@/components/landing/hero";
 import { Phone3D } from "@/components/landing/phone-3d";
 import { Logo } from "@/components/logo";
@@ -39,6 +40,7 @@ export default function Home() {
             <a href="#how" className="hover:text-white">How it works</a>
             <a href="#features" className="hover:text-white">Features</a>
             <a href="#security" className="hover:text-white">Security</a>
+            <a href="#app" className="hover:text-white">Get the app</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
             <Link href="/login" className="px-3 text-sm text-stone-300 hover:text-white">Sign in</Link>
@@ -120,6 +122,8 @@ export default function Home() {
           </ul>
         </div>
       </section>
+
+      <div className="pt-20"><AppDownload /></div>
 
       <section className="mx-auto max-w-6xl px-4 py-20">
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-500 to-amber-700 px-6 py-14 text-center text-white">
