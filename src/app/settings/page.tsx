@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Shell } from "@/components/shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, ErrorText, Input } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
@@ -78,5 +79,5 @@ function Data() {
 }
 
 export default function Page() {
-  return <Shell><h1 className="text-2xl font-bold">Settings</h1><Keys /><Data /></Shell>;
+  return <Shell><PageHeader title="Settings" description="AI assistant access, your data and your account." /><Keys /><Data /></Shell>;
 }

@@ -6,9 +6,28 @@ import { ChangeEditor } from "@/components/change-editor";
 import { ItemsTable } from "@/components/items-table";
 import { Shell } from "@/components/shell";
 import { Card, ErrorText, Input, Loading, StatusBadge } from "@/components/ui";
+import { PageHeader } from "@/components/ui/page-header";
+import { cn } from "@/lib/utils";
+import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api, errorText, useLoad } from "@/lib/trpc";
 import { formatDate } from "@/lib/utils";
+
+function Timeline({ steps }: { steps: { label: string; at: Date | string | null; done: boolean; bad?: boolean }[] }) {
+  return (
+    <ol className="grid grid-cols-3 gap-2">
+      {steps.map((s) => (
+        <li key={s.label} className="space-y-1.5">
+          <div className={cn("h-1.5 rounded-full", s.done ? (s.bad ? "bg-red-500" : "bg-emerald-500") : "bg-stone-200")} />
+          <p className={cn("flex items-center gap-1 text-xs font-medium", s.done ? "text-stone-800" : "text-stone-400")}>
+            {s.done && (s.bad ? <X size={12} /> : <Check size={12} />)}{s.label}
+          </p>
+          {s.done && s.at && <p className="hidden text-xs text-stone-500 sm:block">{formatDate(s.at)}</p>}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 function Change() {
   const { id } = useParams<{ id: string }>();
@@ -36,8 +55,15 @@ function Change() {
 
   return (
     <>
-      <Link href={`/projects/${change.projectId}`} className="text-sm text-amber-700 underline">← Back to project</Link>
-      <div className="flex flex-wrap items-center gap-3"><h1 className="text-2xl font-bold">#{change.number} {change.title}</h1><StatusBadge status={change.status} /></div>
+      <PageHeader
+        eyebrow={<Link href={`/projects/${change.projectId}`} className="hover:text-amber-700">← {project.data?.name ?? "Back to project"}</Link>}
+        title={<span className="flex flex-wrap items-center gap-3">#{change.number} {change.title} <StatusBadge status={change.status} /></span>}
+      />
+      <Timeline steps={[
+        { label: "Drafted", at: change.createdAt, done: true },
+        { label: "Sent to client", at: change.sentAt, done: change.status !== "draft" },
+        { label: change.status === "rejected" ? "Rejected" : "Approved", at: change.decidedAt, done: !!change.decidedAt, bad: change.status === "rejected" },
+      ]} />
 
       {change.status === "draft" && editing ? (
         <ChangeEditor

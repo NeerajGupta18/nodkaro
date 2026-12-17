@@ -1,5 +1,6 @@
 "use client";
 import { Shell } from "@/components/shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, Empty, ErrorText, Loading } from "@/components/ui";
 import { api, useLoad } from "@/lib/trpc";
 import { formatDate } from "@/lib/utils";
@@ -8,7 +9,7 @@ function Activity() {
   const { data, error } = useLoad(() => api.activity.query());
   return (
     <>
-      <h1 className="text-2xl font-bold">Activity</h1>
+      <PageHeader title="Activity" description="Everything that happened in your account, newest first." />
       <ErrorText>{error}</ErrorText>
       {!data ? !error && <Loading /> : data.length === 0 ? <Empty>Nothing has happened yet.</Empty> : (
         <Card className="divide-y divide-stone-100">

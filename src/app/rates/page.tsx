@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { Shell } from "@/components/shell";
+import { PageHeader } from "@/components/ui/page-header";
 import { Card, Empty, ErrorText, Input, Loading } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { formatRupees } from "@/lib/money";
@@ -26,7 +27,7 @@ function Rates() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Rate list</h1>
+      <PageHeader title="Rate list" description="Your standard prices. AI drafts and the “Add from rate list” menu use them." />
       <Card>
         <form onSubmit={add} className="grid grid-cols-2 gap-2 sm:grid-cols-6">
           <Input name="name" required aria-label="Item" placeholder="Power point with wiring" className="col-span-2 sm:col-span-3" />

@@ -56,6 +56,9 @@ describe("NodKaro backend", () => {
     await as(null).approval.decide({ token, decision: "approved", name: "Mr. Rao" });
     await expect(as(null).approval.decide({ token, decision: "rejected", name: "Mr. Rao" })).rejects.toMatchObject({ code: "CONFLICT" });
     expect((await as("a").project.get({ id: projectId })).revisedTotalPaise).toBe(50_170_000);
+    const [listed] = await as("a").project.list();
+    expect(listed).toMatchObject({ changeCount: 1, pendingCount: 0, approvedExtraPaise: 170_000 });
+    expect((await as("a").change.list({ projectId }))[0]!.totalPaise).toBe(170_000);
     await expect(as("a").project.delete({ id: projectId })).rejects.toMatchObject({ code: "CONFLICT" });
   });
 

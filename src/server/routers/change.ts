@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, max } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { lineAmountPaise } from "../../lib/money";
 import { logActivity } from "../activity";
@@ -30,9 +30,10 @@ const publicColumns = {
 
 export const changeRouter = router({
   list: protectedProcedure.input(z.object({ projectId: id })).query(({ ctx, input }) =>
-    ctx.db.select(publicColumns).from(changeOrder)
+    ctx.db.select({ ...publicColumns, totalPaise: sql<number>`coalesce(sum(${changeItem.amountPaise}), 0)`.mapWith(Number) })
+      .from(changeOrder).leftJoin(changeItem, eq(changeItem.changeOrderId, changeOrder.id))
       .where(and(eq(changeOrder.projectId, input.projectId), eq(changeOrder.ownerId, ctx.userId)))
-      .orderBy(desc(changeOrder.number)),
+      .groupBy(changeOrder.id).orderBy(desc(changeOrder.number)),
   ),
 
   get: protectedProcedure.input(z.object({ id })).query(async ({ ctx, input }) => {

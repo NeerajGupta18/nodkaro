@@ -4,7 +4,9 @@
 
 Change order approvals for construction and interior projects. A client asks for more work on site or over WhatsApp; the contractor prices it from their own rate list; the client approves or rejects it on a private link; both have a time-stamped record.
 
-![A change waiting for the client](docs/change.png)
+![Landing page with the interactive 3D site](docs/landing.png)
+
+![A project with approved extra work](docs/project.png)
 
 <img src="docs/approval-mobile.png" alt="Client approval on a phone" width="300">
 
@@ -16,8 +18,12 @@ Change order approvals for construction and interior projects. A client asks for
 - Activity history, data export and account deletion
 - Read-only MCP server so an AI assistant can ask what is pending
 
+## Interactive 3D
+- **Landing hero:** a WebGL construction site (Three.js with React Three Fiber). Drag to rotate, tap a pin and approve a change as the client; the block turns green and the total updates. It pauses when scrolled out of view and respects reduced-motion settings.
+- **Client section:** a rotatable phone built from CSS 3D faces, with a working mini approval screen.
+
 ## Stack
-TypeScript, Next.js, React, tRPC, PostgreSQL, Drizzle ORM, Better Auth, Tailwind CSS, shadcn-style components, Model Context Protocol, Docker, GitHub Actions.
+TypeScript, Next.js, React, tRPC, PostgreSQL, Drizzle ORM, Better Auth, Tailwind CSS, shadcn-style components, Three.js, React Three Fiber, Model Context Protocol, Docker, GitHub Actions.
 
 ## Run locally
     npm install
